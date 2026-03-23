@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "admin123",
+      "email": "admin@netflix.com",
+      "role": "admin"
+    },
+    {
+      "id": 2,
+      "username": "usuario",
+      "password": "usuario123",
+      "email": "usuario@netflix.com",
+      "role": "user"
+    }
+  ]
+}
