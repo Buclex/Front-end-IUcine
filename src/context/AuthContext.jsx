@@ -1,3 +1,4 @@
+const API_URL = import.meta.env.VITE_API_URL;
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -7,9 +8,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const BASE_URL = API_URL;
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('netflix_admin_user');
+    const storedUser = localStorage.getItem('admin_user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
@@ -17,30 +19,40 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (username, password) => {
-    const response = await fetch('/src/data/database.json');
-    const data = await response.json();
-    const foundUser = data.users.find(
-      u => u.username === username && u.password === password
-    );
+    try {
+      const response = await fetch(`${BASE_URL}/api/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user: username,
+          pass: password
+        })
+      });
 
-    if (foundUser) {
-      const userWithoutPassword = {
-        id: foundUser.id,
-        username: foundUser.username,
-        email: foundUser.email,
-        role: foundUser.role
-      };
-      setUser(userWithoutPassword);
-      localStorage.setItem('netflix_admin_user', JSON.stringify(userWithoutPassword));
-      return { success: true, user: userWithoutPassword };
+      if (response.ok) {
+        const data = await response.json();
+        const user = {
+          username: username,
+          token: data.token,
+          role: 'admin'
+        };
+        setUser(user);
+        localStorage.setItem('admin_user', JSON.stringify(user));
+        localStorage.setItem('admin_token', data.token);
+        return { success: true, user };
+      } else {
+        return { success: false, message: 'Credenciales inválidas' };
+      }
+    } catch (error) {
+      return { success: false, message: 'Error de conexión con el servidor' };
     }
-
-    return { success: false, message: 'Credenciales inválidas' };
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('netflix_admin_user');
+    localStorage.removeItem('admin_user');
     navigate('/login');
   };
 

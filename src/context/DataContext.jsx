@@ -1,9 +1,10 @@
+const API_URL = import.meta.env.VITE_API_URL;
 import { createContext, useContext, useState, useEffect } from 'react';
 
 const DataContext = createContext(null);
 
 const ENTITIES = ['generos', 'directores', 'productoras', 'tipos', 'medias'];
-const BASE_URL = 'http://localhost:3000';
+const BASE_URL = API_URL;
 
 const resolveApiEntity = (entity) => {
   if (entity === 'media') return 'medias';

@@ -1,3 +1,4 @@
+const API_URL = import.meta.env.VITE_API_URL;
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { Film, Calendar, User, Tag } from 'lucide-react';
@@ -8,7 +9,7 @@ export default function CatalogPage() {
   const generos = getData('generos');
   const directores = getData('directores');
   const tipos = getData('tipos');
-  const BASE_URL = 'http://localhost:3000';
+  const BASE_URL = API_URL;
 
   const getNombreById = (entity, id, fieldName = 'nombre') => {
     if (!id) return '-';
